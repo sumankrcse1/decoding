@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SignalScope — PDS-12</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inconsolata:wght@300;400;500;600;700&family=Barlow+Condensed:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+  <!-- Atmospheric layers -->
+  <div class="atm-noise" aria-hidden="true"></div>
+  <div class="atm-crt" aria-hidden="true"></div>
+  <div class="atm-sweep" aria-hidden="true"></div>
+
+  <!-- Tick marks top -->
+  <div class="ruler-top" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="shell">
+
+    <!-- ══ MASTHEAD ══════════════════════════════════════════ -->
+    <header class="masthead">
+
+      <div class="masthead-id">
+        <div class="id-stripe"></div>
+        <div class="id-block">
+          <span class="id-class">CLASSIFIED · PDS-12 PROTOTYPE</span>
+          <h1 class="id-title">SIGNAL<span class="id-accent">SCOPE</span></h1>
+          <p class="id-sub">Real-Time Interception &amp; Tactical Decode Console</p>
+        </div>
+        <p class="id-desc">
+          Multi-source interception console for live voice and Morse-style signal traffic —
+          transcription, translation, threat analysis, and spoken output.
+        </p>
+      </div>
+
+      <div class="masthead-status">
+        <div class="radar-wrap" aria-hidden="true">
+          <div class="radar-ring r1"></div>
+          <div class="radar-ring r2"></div>
+          <div class="radar-ring r3"></div>
+          <div class="radar-sweep"></div>
+          <div class="radar-center"></div>
+        </div>
+        <div class="status-block">
+          <div class="sb-row">
+            <span class="sb-key">STATUS</span>
+            <span class="sb-val" id="systemStatus">IDLE</span>
+          </div>
+          <div class="sb-row">
+            <span class="sb-key">CLOCK</span>
+            <span class="sb-val mono" id="missionClock">00:00:00 IST</span>
+          </div>
+          <div class="sb-row">
+            <span class="sb-key">SESSION</span>
+            <span class="sb-val mono" id="sessionLabel">No active intercept</span>
+          </div>
+        </div>
+      </div>
+
+    </header>
+
+    <!-- ══ METRICS BAR ════════════════════════════════════════ -->
+    <section class="metrics-bar" aria-label="Signal metrics">
+      <div class="mbar-divider"></div>
+
+      <div class="mbar-cell mbar-threat">
+        <span class="mbar-key">THREAT LEVEL</span>
+        <strong class="mbar-val" id="threatStat">LOW</strong>
+        <span class="mbar-note" id="priorityReason">No active intercept.</span>
+      </div>
+      <div class="mbar-sep"></div>
+
+      <div class="mbar-cell">
+        <span class="mbar-key">FREQUENCY</span>
+        <strong class="mbar-val" id="freqStat">-- Hz</strong>
+        <span class="mbar-note">Voice mode de-emphasises frequency scoring</span>
+      </div>
+      <div class="mbar-sep"></div>
+
+      <div class="mbar-cell">
+        <span class="mbar-key">SPEED</span>
+        <strong class="mbar-val" id="wpmStat">-- WPM</strong>
+        <span class="mbar-note">Tone timing model</span>
+      </div>
+      <div class="mbar-sep"></div>
+
+      <div class="mbar-cell">
+        <span class="mbar-key">CONFIDENCE</span>
+        <strong class="mbar-val" id="confidenceStat">0%</strong>
+        <span class="mbar-note" id="confidenceReason">Awaiting signal lock</span>
+      </div>
+      <div class="mbar-sep"></div>
+
+      <div class="mbar-cell">
+        <span class="mbar-key">SOURCE CLASS</span>
+        <strong class="mbar-val" id="sourceClassStat">UNKNOWN</strong>
+        <span class="mbar-note" id="languageStat">Language: Not set</span>
+      </div>
+      <div class="mbar-sep"></div>
+
+      <div class="mbar-cell">
+        <span class="mbar-key">ADVISORY</span>
+        <strong class="mbar-val mbar-advisory" id="actionStat">STAND BY</strong>
+        <span class="mbar-note" id="actionDetail">No field advisory generated.</span>
+      </div>
+
+      <div class="mbar-divider"></div>
+    </section>
+
+    <!-- ══ MAIN LAYOUT ════════════════════════════════════════ -->
+    <main class="layout">
+
+      <!-- ── SIGNAL INTAKE ─────────────────────────────────── -->
+      <section class="card card-intake" aria-labelledby="intake-title">
+        <div class="card-head">
+          <div class="ch-left">
+            <div class="ch-index">01</div>
+            <div>
+              <h2 class="ch-title" id="intake-title">SIGNAL INTAKE</h2>
+              <p class="ch-copy">Use voice mode for spoken interception. Switch to tone mode for Morse-style signals.</p>
+            </div>
+          </div>
+          <div class="ch-badge">Live / File / Demo</div>
+        </div>
+
+        <div class="intake-body">
+          <!-- Controls -->
+          <div class="intake-controls">
+
+            <div class="ctrl-group">
+              <div class="ctrl-group-label">CAPTURE CONTROLS</div>
+              <div class="btn-row">
+                <button class="btn-primary" id="startMicBtn">
+                  <span class="btn-pip"></span>Start Intercept
+                </button>
+                <button class="btn-secondary" id="stopBtn">
+                  <span class="btn-pip"></span>Stop
+                </button>
+                <button class="btn-secondary" id="speakBtn">
+                  <span class="btn-pip"></span>Speak Result
+                </button>
+                <label class="btn-file-label">
+                  <input id="audioFileInput" type="file" accept="audio/*">
+                  <span class="btn-pip"></span>Upload Audio
+                </label>
+              </div>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="ctrl-group-label">INTERCEPT PARAMETERS</div>
+              <div class="field-grid">
+                <label class="field">
+                  <span class="field-key">Intercept Mode</span>
+                  <select id="modeSelect">
+                    <option value="voice">Voice Communications</option>
+                    <option value="tone">Morse / Tone Signal</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="field-key">Intercept Source</span>
+                  <select id="sourceSelect">
+                    <option value="Forward Patrol Net">Forward Patrol Net</option>
+                    <option value="Border Listening Post">Border Listening Post</option>
+                    <option value="Air Recon Relay">Air Recon Relay</option>
+                    <option value="Field Surveillance Drone">Field Surveillance Drone</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="field-key">Operational Language</span>
+                  <select id="languageSelect">
+                    <option value="English">English</option>
+                    <option value="Russian">Russian</option>
+                    <option value="Arabic">Arabic</option>
+                    <option value="Mixed Tactical Slang">Mixed Tactical Slang</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="field-key">Theatre / Sector</span>
+                  <select id="sectorSelect">
+                    <option value="Northern Ridge">Northern Ridge</option>
+                    <option value="Eastern Corridor">Eastern Corridor</option>
+                    <option value="Foxtrot Sector">Foxtrot Sector</option>
+                    <option value="River Crossing">River Crossing</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="ctrl-group-label">DEMO TRAFFIC PATTERNS</div>
+              <div class="demo-row">
+                <button class="btn-demo demo-btn" data-demo="ATTACK AT DAWN">▸ Attack at Dawn</button>
+                <button class="btn-demo demo-btn" data-demo="DRONE OVER RIDGE">▸ Drone Over Ridge</button>
+                <button class="btn-demo demo-btn" data-demo="CONVOY MOVING EAST GRID 27">▸ Convoy East Grid 27</button>
+              </div>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="ctrl-group-label">SIGNAL CALIBRATION</div>
+              <div class="slider-row">
+                <label class="slider-field">
+                  <div class="sf-head">
+                    <span class="sf-key">VOLUME THRESHOLD</span>
+                    <span class="sf-val mono" id="thresholdValue">120</span>
+                  </div>
+                  <div class="sf-track">
+                    <input id="thresholdInput" type="range" min="10" max="240" value="120">
+                  </div>
+                </label>
+                <label class="slider-field">
+                  <div class="sf-head">
+                    <span class="sf-key">MINIMUM TONE ms</span>
+                    <span class="sf-val mono" id="minToneValue">70</span>
+                  </div>
+                  <div class="sf-track">
+                    <input id="minToneInput" type="range" min="40" max="240" value="70">
+                  </div>
+                </label>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Profile sidebar -->
+          <aside class="intake-profile">
+            <div class="ip-head">
+              <div class="ip-dot"></div>
+              INTERCEPT PROFILE
+            </div>
+            <dl class="ip-list">
+              <div class="ip-row">
+                <dt>Mode</dt>
+                <dd id="profileMode">Voice Communications</dd>
+              </div>
+              <div class="ip-row">
+                <dt>Source</dt>
+                <dd id="profileSource">Forward Patrol Net</dd>
+              </div>
+              <div class="ip-row">
+                <dt>Language</dt>
+                <dd id="profileLanguage">English</dd>
+              </div>
+              <div class="ip-row">
+                <dt>Sector</dt>
+                <dd id="profileSector">Northern Ridge</dd>
+              </div>
+              <div class="ip-row">
+                <dt>Signal State</dt>
+                <dd id="profileState">Standby</dd>
+              </div>
+            </dl>
+            <div class="ip-banner" id="profileBanner">
+              No intercept loaded. Start live voice interception, upload a file, or run a demo traffic pattern.
+            </div>
+            <div class="ip-banner ip-info" id="capabilityBanner">
+              Voice mode uses browser speech recognition for live spoken interception. Tone mode keeps the adaptive Morse decoder.
+            </div>
+          </aside>
+        </div>
+
+        <!-- Charts -->
+        <div class="chart-wrap">
+          <div class="chart-row">
+            <span class="chart-label">ENERGY WAVEFORM</span>
+            <canvas id="energyCanvas" width="900" height="220"></canvas>
+          </div>
+          <div class="chart-row">
+            <span class="chart-label">SIGNAL TIMELINE</span>
+            <canvas id="timelineCanvas" width="900" height="120"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── MISSION FEED ───────────────────────────────────── -->
+      <section class="card card-feed" aria-labelledby="feed-title">
+        <div class="card-head">
+          <div class="ch-left">
+            <div class="ch-index">02</div>
+            <div>
+              <h2 class="ch-title" id="feed-title">MISSION FEED</h2>
+            </div>
+          </div>
+          <div class="ch-badge ch-live">
+            <span class="live-pip"></span>LIVE
+          </div>
+        </div>
+        <div id="feedOutput" class="feed-list"></div>
+      </section>
+
+      <!-- ── INTERCEPT PACKETS ──────────────────────────────── -->
+      <section class="card card-packets" aria-labelledby="packets-title">
+        <div class="card-head">
+          <div class="ch-left">
+            <div class="ch-index">03</div>
+            <div>
+              <h2 class="ch-title" id="packets-title">INTERCEPT PACKETS</h2>
+            </div>
+          </div>
+          <div class="ch-badge">SEGMENT TRACE</div>
+        </div>
+        <div id="packetOutput" class="packet-list"></div>
+      </section>
+
+      <!-- ── DECODED STREAM ─────────────────────────────────── -->
+      <section class="card card-decoded" aria-labelledby="decoded-title">
+        <div class="card-head">
+          <div class="ch-left">
+            <div class="ch-index">04</div>
+            <div>
+              <h2 class="ch-title" id="decoded-title">DECODED STREAM</h2>
+              <p class="ch-copy">Transcript, translation, voice output, and field-ready advisory.</p>
+            </div>
+          </div>
+          <button class="btn-clear" id="clearBtn">✕ CLEAR</button>
+        </div>
+
+        <div class="result-grid">
+          <div class="result-cell">
+            <div class="rc-label">
+              <span class="rc-num">A</span> MORSE SYMBOLS
+            </div>
+            <div id="morseOutput" class="mono rc-output">Waiting for signal...</div>
+          </div>
+          <div class="result-cell">
+            <div class="rc-label">
+              <span class="rc-num">B</span> DECODED TEXT
+            </div>
+            <div id="textOutput" class="mono rc-output">No transcription yet.</div>
+          </div>
+          <div class="result-cell">
+            <div class="rc-label">
+              <span class="rc-num">C</span> OPERATIONAL TRANSLATION
+            </div>
+            <div id="translationOutput" class="rc-output">No translation yet.</div>
+          </div>
+          <div class="result-cell">
+            <div class="rc-label">
+              <span class="rc-num">D</span> VOICE OUTPUT
+            </div>
+            <div id="voiceOutput" class="rc-output">No spoken output yet.</div>
+          </div>
+          <div class="result-cell result-cell-wide">
+            <div class="rc-label">
+              <span class="rc-num">E</span> FIELD ADVISORY
+            </div>
+            <div id="advisoryOutput" class="rc-output">No advisory generated.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── THREAT ANALYSIS ───────────────────────────────── -->
+      <section class="card card-threat" aria-labelledby="threat-title">
+        <div class="card-head">
+          <div class="ch-left">
+            <div class="ch-index">05</div>
+            <div>
+              <h2 class="ch-title" id="threat-title">THREAT ANALYSIS</h2>
+              <p class="ch-copy">Keyword detection, pattern scoring, and operator action path.</p>
+            </div>
+          </div>
+          <div class="ch-badge">ASSESSMENT</div>
+        </div>
+
+        <div id="alertsOutput" class="alerts-list">
+          <div class="alert alert-neutral">No active threat indicators.</div>
+        </div>
+
+        <div class="assess-grid">
+          <div class="assess-cell">
+            <div class="ac-head">▸ ASSESSMENT SUMMARY</div>
+            <p id="summaryOutput">No intercept summary available.</p>
+          </div>
+          <div class="assess-cell">
+            <div class="ac-head">▸ RECOMMENDED ACTION</div>
+            <p id="recommendationOutput">Awaiting decoded traffic before recommending action.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="shell-foot">
+      <span>PDS-12 // SIGNALSCOPE // RESTRICTED</span>
+      <span class="foot-dots"><i></i><i></i><i></i></span>
+      <span>OPERATOR CONSOLE v2.0</span>
+    </footer>
+  </div>
+
+  <audio id="audioPlayer" controls hidden></audio>
+  <script src="script.js"></script>
+</body>
+</html>
